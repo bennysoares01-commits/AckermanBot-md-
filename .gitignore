@@ -1,0 +1,7 @@
+node_modules/
+QrCode/
+.ackerman-core/
+*.log
+.ativacao.json
+.sys-cache/
+dono/iabot.js
