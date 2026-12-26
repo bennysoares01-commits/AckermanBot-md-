@@ -43,47 +43,47 @@ Na primeira vez, o bot pede o número e a chave de ativação. Depois de conecta
 
 ---
 
-## 📱 INICIAR PELO TERMUX 🌸
+## 📱 INICIAR PELO TERMUX 🍀
 
 Copie e cole **apenas 1 comando por vez** e pressione ENTER.
 
-**1 - COMANDO:** 🌸
+**1 - COMANDO:** 🍀
 
 ```bash
 termux-setup-storage
 ```
 
-**2 - COMANDO:** 🌸
+**2 - COMANDO:** 🍀
 
 ```bash
 pkg upgrade -y && pkg update -y
 ```
 
-**3 - COMANDO:** 🌸
+**3 - COMANDO:** 🍀
 
 ```bash
 pkg install -y nodejs ffmpeg yt-dlp git python
 ```
 
-**4 - COMANDO:** 🌸
+**4 - COMANDO:** 🍀
 
 ```bash
 cd /sdcard && git clone https://github.com/bennysoares01-commits/AckermanBot-md
 ```
 
-**5 - COMANDO:** 🌸
+**5 - COMANDO:** 🍀
 
 ```bash
 cd /sdcard/AckermanBot-md
 ```
 
-**6 - COMANDO:** 🌸
+**6 - COMANDO:** 🍀
 
 ```bash
 npm install --no-bin-links
 ```
 
-**7 - COMANDO:** 🌸
+**7 - COMANDO:** 🍀
 
 ```bash
 npm start
