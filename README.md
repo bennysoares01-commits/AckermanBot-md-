@@ -74,7 +74,7 @@ cd /sdcard && git clone https://github.com/bennysoares01-commits/AckermanBot-md-
 **5 - COMANDO:** 🍀
 
 ```bash
-cd /sdcard/AckermanBot-md
+cd /sdcard/AckermanBot-md-
 ```
 
 **6 - COMANDO:** 🍀
