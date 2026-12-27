@@ -176,8 +176,8 @@ async function ativar(){
 function checarUpdate(){
   try{
     if(!fs.existsSync(path.join(RAIZ,'.git'))) return;
-    execSync('git fetch --quiet',{cwd:RAIZ,timeout:15000,stdio:'ignore'});
-    const atras=execSync('git rev-list --count HEAD..@{u}',{cwd:RAIZ,timeout:5000}).toString().trim();
+    execSync('git -c safe.directory=* fetch --quiet',{cwd:RAIZ,timeout:15000,stdio:'ignore'});
+    const atras=execSync('git -c safe.directory=* rev-list --count HEAD..@{u}',{cwd:RAIZ,timeout:5000}).toString().trim();
     if(Number(atras)>0) console.log(AMARELO+'\n📡 ATUALIZAÇÃO DISPONÍVEL! Use "npm run up" para atualizar o bot.\n'+R);
   }catch(e){}
 }

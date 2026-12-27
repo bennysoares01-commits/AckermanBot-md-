@@ -1,11 +1,11 @@
 {
   "name": "ackerman-bot-md",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "WhatsApp Bot Modular do Benny",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "up": "git pull --ff-only && node index.js"
+    "up": "git -c safe.directory=* pull --ff-only && node index.js"
   },
   "author": "Benny",
   "license": "ISC",
