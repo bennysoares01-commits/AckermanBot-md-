@@ -68,7 +68,7 @@ pkg install -y nodejs ffmpeg yt-dlp git python
 **4 - COMANDO:** 🍀
 
 ```bash
-cd /sdcard && git clone https://github.com/bennysoares01-commits/AckermanBot-md
+cd /sdcard && git clone https://github.com/bennysoares01-commits/AckermanBot-md-
 ```
 
 **5 - COMANDO:** 🍀
