@@ -58,11 +58,13 @@ function garantirIabot(){
   try{
     const pasta=path.join(RAIZ,'dono'),arq=path.join(pasta,'iabot.js');
     fs.mkdirSync(pasta,{recursive:true});
-    if(!fs.existsSync(arq)) fs.writeFileSync(arq,`// Tokens das IAs do bot (Wisp e Dust).
+    if(!fs.existsSync(arq)) fs.writeFileSync(arq,`// Tokens das IAs do bot (Wisp, Dust e Antiporno).
 //
 // Gere sua chave gratis em: aistudio.google.com/apikey
 // Depois cole a chave entre as aspas abaixo e salve o arquivo.
-// Pode usar a mesma chave nas duas IAs ou uma chave pra cada uma.
+// Pode usar a mesma chave nas IAs e no antiporno ou uma pra cada um.
+// Sem a chave do antiporno, so a camada de link dele funciona;
+// com a chave, ele tambem analisa as imagens.
 // Nao precisa reiniciar o bot: ele le este arquivo a cada uso.
 //
 // NUNCA envie este arquivo pra ninguem nem suba ele pro GitHub:
@@ -73,10 +75,51 @@ module.exports = {
   wisp: "",
 
   // Token da IA Dust
-  dust: ""
+  dust: "",
+
+  // Token do Antiporno (chave do Gemini, pode ser a mesma da Wisp)
+  antiporno: ""
 };
 `);
+    else {
+      // Arquivo ja existe (pode ter token colado): nunca sobrescreve.
+      // Se for de versao antiga, sem o campo antiporno, acrescenta
+      // o campo vazio no fim, sem tocar nos tokens ja colados.
+      let txt=fs.readFileSync(arq,'utf8');
+      if(!/antiporno\s*:/.test(txt)){
+        const fechamento=txt.lastIndexOf('}');
+        if(fechamento>0){
+          let antes=txt.slice(0,fechamento).replace(/\s+$/,'');
+          const depois=txt.slice(fechamento);
+          if(!antes.endsWith(',')&&!antes.endsWith('{')) antes+=',';
+          txt=antes+'\n\n  // Token do Antiporno (chave do Gemini, pode ser a mesma da Wisp)\n  antiporno: ""\n'+depois;
+          fs.writeFileSync(arq,txt);
+        }
+      }
+    }
   }catch(e){}
+}
+// 🛡️ Antiporno: a chave vem do campo antiporno do dono/iabot.js
+// (reserva: token da Wisp, mesma chave do Gemini). Ela e gravada
+// no dono/wisp.json do nucleo extraido, que e de onde o listener
+// do antiporno le. Tudo vazio: nada muda, segue so no link.
+function lerCampoIabot(txt,campo){
+  const m=String(txt||'').match(new RegExp(campo+'\\s*:\\s*["\'`]([^"\'`]*)["\'`]'));
+  return m?m[1].trim():'';
+}
+function ligarAntiporno(){
+  try{
+    let txt=''; try{txt=fs.readFileSync(path.join(RAIZ,'dono','iabot.js'),'utf8');}catch(e){}
+    const chave=lerCampoIabot(txt,'antiporno')||lerCampoIabot(txt,'wisp');
+    if(!chave) return false;
+    const arq=path.join(CORE,'dono','wisp.json');
+    let cfg={}; try{cfg=JSON.parse(fs.readFileSync(arq,'utf8'));}catch(e){}
+    if(cfg.geminiApiKey===chave) return true;
+    cfg.geminiApiKey=chave;
+    fs.mkdirSync(path.dirname(arq),{recursive:true});
+    fs.writeFileSync(arq,JSON.stringify(cfg,null,2));
+    return true;
+  }catch(e){return false;}
 }
 function extrair(){
   migrarAntigo();
@@ -173,43 +216,28 @@ async function ativar(){
   console.log(VERMELHO+'Sem uma chave válida pra este número o bot não conecta. Fale com o criador: Benny Soares 📱 559181626178'+R);
   return false;
 }
-// 📱 Comando +apps (v2.2.0): links dos apps do criador pra
-// galera baixar pelo GitHub. O arquivo é escrito no cache a
-// cada início, depois da extração — o handler carrega os
-// comandos da pasta automaticamente, então ele aparece sem
-// mexer no núcleo do bot. Prefixo e nome vêm do config.
-function garantirApps(){
+// 👑 Subdonos no handler (v2.3.0): infodono, dono1-dono7,
+// proteção e acesso adm ficam na camada do handler principal.
+// Também remove apps/lembrete/del_lembrete e os nomes deles
+// dos menus. O handler original é preservado em handler-core.js.
+const HANDLER_SUBDONOS="// ACKERMAN-SUBDONOS v1 — camada no handler (cérebro principal):\n// infodono, dono1-dono7 (subdonos), proteção e acesso adm.\n// O handler original continua em handler-core.js, intacto.\nconst fs = require('fs');\nconst path = require('path');\nconst core = require('./handler-core.js');\n\nconst RAIZ = process.env.ACKERMAN_RAIZ || path.join(__dirname, '..');\nconst STORE = path.join(RAIZ, 'dono', 'subdonos.json');\nconst CRIADOR = '559181626178';\n\nfunction cfg() {\n  const c = Object.assign({}, global.configBot || {});\n  try {\n    const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'dono', 'config.json'), 'utf8'));\n    for (const k of ['nomeBot', 'prefixo', 'numeroDono', 'donoNick', 'nomeDono', 'numeroBot'])\n      if (!c[k] && j[k]) c[k] = j[k];\n  } catch (e) {}\n  return c;\n}\nfunction norm(v) {\n  let n = String(v || '').replace(/\\D/g, '');\n  if (n.startsWith('00')) n = n.slice(2);\n  if (n.length === 10 || n.length === 11) n = '55' + n;\n  return n;\n}\nfunction lerStore() {\n  try {\n    const s = JSON.parse(fs.readFileSync(STORE, 'utf8'));\n    return { slots: s.slots || {}, lids: s.lids || {} };\n  } catch (e) { return { slots: {}, lids: {} }; }\n}\nfunction salvarStore(s) {\n  try {\n    fs.mkdirSync(path.dirname(STORE), { recursive: true });\n    fs.writeFileSync(STORE, JSON.stringify(s, null, 2));\n  } catch (e) {}\n}\nfunction numerosSubdonos(s) {\n  return Object.values(s.slots).map(v => norm(v && v.numero)).filter(Boolean);\n}\nfunction textoMsg(msg) {\n  const m = (msg && msg.message) || {};\n  const inner = m.ephemeralMessage?.message || m.viewOnceMessage?.message ||\n    m.viewOnceMessageV2?.message || m;\n  return String(inner.conversation || inner.extendedTextMessage?.text ||\n    inner.imageMessage?.caption || inner.videoMessage?.caption || '').trim();\n}\nfunction mentionsMsg(msg) {\n  const m = (msg && msg.message) || {};\n  const inner = m.ephemeralMessage?.message || m;\n  const ctx = inner.extendedTextMessage?.contextInfo || inner.imageMessage?.contextInfo || {};\n  return { mentions: ctx.mentionedJid || [], quotedParticipant: ctx.participant || '' };\n}\nasync function resolverNumero(sock, jid, alt, from) {\n  const cands = [alt, jid].filter(Boolean);\n  for (const c of cands) {\n    const s = String(c);\n    if (s.endsWith('@s.whatsapp.net')) return norm(s.split('@')[0].split(':')[0]);\n  }\n  const lid = String(jid || '').split('@')[0].split(':')[0];\n  const store = lerStore();\n  if (lid && store.lids[lid]) return norm(store.lids[lid]);\n  try {\n    const lm = sock && sock.signalRepository && sock.signalRepository.lidMapping;\n    if (lm && lm.getPNForLID) {\n      const pn = await lm.getPNForLID(String(jid));\n      const n = norm(String(pn || '').split('@')[0].split(':')[0]);\n      if (n.length >= 12) { if (lid) { store.lids[lid] = n; salvarStore(store); } return n; }\n    }\n  } catch (e) {}\n  try {\n    if (from && String(from).endsWith('@g.us') && sock.groupMetadata) {\n      const md = await sock.groupMetadata(from);\n      for (const p of (md.participants || [])) {\n        const ids = [p.id, p.jid, p.lid, p.phoneNumber].filter(Boolean).map(String);\n        if (ids.some(i => i.split('@')[0].split(':')[0] === lid)) {\n          const phone = ids.find(i => i.endsWith('@s.whatsapp.net')) || p.phoneNumber;\n          const n = norm(String(phone || '').split('@')[0].split(':')[0]);\n          if (n.length >= 12) { if (lid) { store.lids[lid] = n; salvarStore(store); } return n; }\n        }\n      }\n    }\n  } catch (e) {}\n  return '';\n}\nasync function numeroRemetente(sock, msg, from) {\n  const k = msg.key || {};\n  return resolverNumero(sock, k.participant || k.remoteJid,\n    k.participantAlt || k.remoteJidAlt, from);\n}\nfunction limparMenus(sock) {\n  if (!sock || sock.__ackMenusLimpos || typeof sock.sendMessage !== 'function') return;\n  const orig = sock.sendMessage.bind(sock);\n  sock.sendMessage = async (jid, content, opts) => {\n    try {\n      if (content && typeof content === 'object') {\n        for (const campo of ['text', 'caption']) {\n          if (typeof content[campo] === 'string' &&\n              /lembrete|del_lembrete|del-lembrete|github\\.com\\/bennysoares01-commits\\/(DustFiles|WispMux|AckApp)/i.test(content[campo])) {\n            content = Object.assign({}, content, {\n              [campo]: content[campo].split('\\n')\n                .filter(l => !/lembrete|del_lembrete|del-lembrete|github\\.com\\/bennysoares01-commits\\/(DustFiles|WispMux|AckApp)|\\bapps\\b/i.test(l))\n                .join('\\n')\n            });\n          }\n        }\n      }\n    } catch (e) {}\n    return orig(jid, content, opts);\n  };\n  sock.__ackMenusLimpos = true;\n}\nconst PROTECAO = {\n  ban: 'BANIR', banir: 'BANIR', kick: 'BANIR', remover: 'BANIR', bangp: 'BANIR',\n  kill: 'BANIR', adv: 'ADVERTER', advertir: 'ADVERTER', advertencia: 'ADVERTER',\n  mute: 'MUTAR', mutar: 'MUTAR', rebaixar: 'REBAIXAR', del: 'APAGAR',\n  deletar: 'APAGAR', apagar: 'APAGAR', rmadv: 'TIRAR ADVERTÊNCIA DE'\n};\nconst ADM_CMDS = new Set(['abrir','add','adv','advlink','antiflood','antilink','antilinkgp',\n  'antimidia','antiporno','antispamghost','autofigu','ban','bangp','bemvindo','bloqueio',\n  'closegp','deletar','fechar','kill','linkgp','listabranca','marcar','menuadm','modozoeira',\n  'mute','mute2','opengp','promover','rebaixar','revelar','rmadv','rmhorario','seradm',\n  'setapi','soadm','sorteio','testecard','wisp','sermembro']);\n\nasync function messageHandler(sock, msg, ...rest) {\n  try {\n    limparMenus(sock);\n    const from = msg && msg.key && msg.key.remoteJid;\n    if (!from || (msg.key && msg.key.fromMe)) return core.messageHandler(sock, msg, ...rest);\n    const c = cfg();\n    const prefixo = c.prefixo || '+';\n    const body = textoMsg(msg);\n    if (!body.startsWith(prefixo)) return core.messageHandler(sock, msg, ...rest);\n    const resto = body.slice(prefixo.length).trim();\n    const cmd = (resto.split(/\\s+/)[0] || '').toLowerCase();\n    const argTexto = resto.slice(cmd.length).trim();\n    const args = argTexto ? argTexto.split(/\\s+/) : [];\n    const reply = t => sock.sendMessage(from, { text: t }, { quoted: msg }).catch(() => null);\n\n    if (['apps', 'app', 'aplicativos', 'lembrete', 'del_lembrete', 'del-lembrete'].includes(cmd)) return;\n\n    const senderNumero = await numeroRemetente(sock, msg, from);\n    const numeroDono = norm(c.numeroDono);\n    const eDono = !!senderNumero && (senderNumero === numeroDono || senderNumero === CRIADOR);\n    const store = lerStore();\n    const subs = numerosSubdonos(store);\n    const eSubdono = !!senderNumero && subs.includes(senderNumero);\n    const isGroup = String(from).endsWith('@g.us');\n\n    if (cmd === 'infodono') {\n      const nomeDono = c.nomeDono || c.donoNick || 'Dono';\n      const slot = i => {\n        const v = store.slots['dono' + i];\n        return v && v.numero ? norm(v.numero) : '...';\n      };\n      const linhas = [\n        '╔═════ ≪ °❈° ≫ ═════╗',\n        '┃˚₊· ͟͟͞͞➳❥   𝐼𝑛𝑓𝑜𝐷𝑜𝑛𝑜 〔⚜️〕',\n        '╚═════ ≪ °❈° ≫ ═════╝',\n        '┃╭ ─┉─ ♛ ─┉─ ╮',\n        '┃╎⟢⟢⟢⟢⟢',\n        '┃╎𝜗ৎ 𝐶𝑟𝑖𝑎𝑑𝑜𝑟: ﴾𝑩𝒆𝒏𝒏𝒚﴿‏ ',\n        '┃╎⤿ 𝑁𝑢𝑚𝑒𝑟𝑜: ﴾' + CRIADOR + '﴿‏ ',\n        '┃╎',\n        '┃╎𝜗ৎ  𝐷𝑜𝑛𝑜: ﴾' + nomeDono + '﴿‏',\n        '┃╎⤿ 𝑁𝑢𝑚𝑒𝑟𝑜: ﴾' + (numeroDono || '...') + '﴿‏',\n        '┃╎'\n      ];\n      for (let i = 1; i <= 7; i++)\n        linhas.push('┃╎➺ 𝐷𝑜𝑛𝑜' + i + ': ▸ ﴾' + slot(i) + '﴿‏');\n      linhas.push('┃╎', '┃╎⟢⟢⟢⟢⟢', '┃╰ ─┉─ ♛ ─┉─ ╯', '╚═════ ≪ °❈° ≫ ═════╝');\n      const texto = linhas.join('\\n');\n      const foto = [path.join(RAIZ, 'media', 'menu.jpg'),\n        path.join(__dirname, 'media', 'menu.jpg')].find(p => fs.existsSync(p));\n      if (foto) {\n        try {\n          return await sock.sendMessage(from,\n            { image: fs.readFileSync(foto), caption: texto }, { quoted: msg });\n        } catch (e) {}\n      }\n      return reply(texto);\n    }\n\n    const mDono = cmd.match(/^dono([1-7])$/);\n    if (mDono) {\n      if (!eDono) return reply('⚠️ COMANDO É APENAS PARA O MEU DONO');\n      const chaveSlot = 'dono' + mDono[1];\n      if (!argTexto || argTexto === '...' || argTexto === '…') {\n        const antigo = store.slots[chaveSlot];\n        delete store.slots[chaveSlot];\n        if (antigo && antigo.lid) delete store.lids[antigo.lid];\n        salvarStore(store);\n        return reply('✅ 𝐷𝑜𝑛𝑜' + mDono[1] + ' removido. Voltou pros pontinhos: ﴾...﴿');\n      }\n      const { mentions, quotedParticipant } = mentionsMsg(msg);\n      let numero = '', lid = '';\n      const alvoJid = mentions[0] || quotedParticipant || '';\n      if (alvoJid) {\n        if (String(alvoJid).endsWith('@lid'))\n          lid = String(alvoJid).split('@')[0].split(':')[0];\n        numero = await resolverNumero(sock, alvoJid, '', from);\n      }\n      if (!numero) numero = norm(argTexto);\n      if (!numero || numero.length < 12 || numero.length > 15)\n        return reply('⚠️ Número inválido. Use: ' + prefixo + cmd + ' 5591999999999, marque o @usuario ou ' + prefixo + cmd + ' ... pra remover.');\n      store.slots[chaveSlot] = { numero, lid: lid || undefined };\n      if (lid) store.lids[lid] = numero;\n      salvarStore(store);\n      return reply('✅ 𝐷𝑜𝑛𝑜' + mDono[1] + ' definido: ﴾' + numero + '﴿\\nJá reconhece na hora, sem reiniciar.');\n    }\n\n    // Proteção dos subdonos (e do dono) contra comandos de adm.\n    if (PROTECAO[cmd] && !eDono) {\n      const { mentions, quotedParticipant } = mentionsMsg(msg);\n      let alvo = '';\n      const alvoJid = mentions[0] || quotedParticipant || '';\n      if (alvoJid) alvo = await resolverNumero(sock, alvoJid, '', from);\n      if (!alvo && argTexto) alvo = norm(argTexto);\n      if (alvo && (subs.includes(alvo) || alvo === numeroDono || alvo === CRIADOR))\n        return reply('🚫 NÃO PODE ' + PROTECAO[cmd] + ' MEU DONO');\n    }\n\n    const comando = global.commands && global.commands.get\n      ? (global.commands.get(cmd) || [...global.commands.values()]\n          .find(x => x && Array.isArray(x.alias) && x.alias.includes(cmd)))\n      : null;\n\n    // Subdono: comandos de dono só sermembro e seradm.\n    if (eSubdono && !eDono && comando &&\n        ['menudono', 'dono', 'owner'].includes(comando.category) &&\n        !['sermembro', 'seradm'].includes(cmd))\n      return reply('⚠️ COMANDO É APENAS PARA O MEU DONO');\n\n    // Subdono usa comandos de adm mesmo sem ser adm do grupo.\n    if (eSubdono && !eDono && isGroup &&\n        (ADM_CMDS.has(cmd) || (comando && comando.category === 'menuadm'))) {\n      if (!comando && (cmd === 'sermembro' || cmd === 'seradm')) {\n        const jid = senderNumero + '@s.whatsapp.net';\n        try {\n          await sock.groupParticipantsUpdate(from, [jid],\n            cmd === 'seradm' ? 'promote' : 'demote');\n          return reply(cmd === 'seradm' ? '✅ Agora você é adm.' : '✅ Agora você é membro.');\n        } catch (e) { return reply('⚠️ Não consegui. O bot precisa ser adm do grupo.'); }\n      }\n      if (comando && typeof comando.execute === 'function') {\n        let isBotAdmin = false;\n        try {\n          const md = await sock.groupMetadata(from);\n          const botNum = norm(String(sock.user?.id || '').split('@')[0].split(':')[0]);\n          isBotAdmin = (md.participants || []).some(p =>\n            norm(String(p.id || p.jid || '').split('@')[0].split(':')[0]) === botNum && !!p.admin);\n        } catch (e) {}\n        const { mentions, quotedParticipant } = mentionsMsg(msg);\n        try {\n          return await comando.execute(sock, msg, args, {\n            config: c, prefixo, eDono: false, isOwner: false, isVip: false,\n            sender: msg.key.participant || from, senderNumero, from, isGroup,\n            db: global.db || {}, reply, mentions,\n            quoted: quotedParticipant || null,\n            isAdmins: true, isBotAdmin, isBotAdmins: isBotAdmin,\n            pushName: msg.pushName || '', command: cmd, viaListaMenu: false,\n            criador: global.criador, github: global.githubOficial\n          });\n        } catch (e) {\n          console.log('[ACKERMAN] Erro no comando ' + cmd + ' (subdono): ' + e.message);\n          return;\n        }\n      }\n    }\n  } catch (e) {\n    console.log('[ACKERMAN] Subdonos: ' + e.message);\n  }\n  return core.messageHandler(sock, msg, ...rest);\n}\n\nmodule.exports = Object.assign({}, core, { messageHandler });\n";
+function garantirHandlerSubdonos(){
   try{
-    const pasta=path.join(CORE,'comandos','membros');
-    fs.mkdirSync(pasta,{recursive:true});
-    fs.writeFileSync(path.join(pasta,'apps.js'),`// Comando: apps - apps do criador (Benny) pra baixar
-module.exports = {
-  name: 'apps',
-  category: 'membros',
-  description: 'Mostra os apps do criador pra baixar pelo GitHub.',
-  alias: ['app', 'aplicativos'],
-  async execute(sock, msg, args, ctx) {
-    const { from, reply } = ctx || {};
-    const cfg = global.configBot || {};
-    const nomeBot = cfg.nomeBot || 'Ackerman-Bot';
-    let texto = '📱 \`𝐴𝑃𝑃𝑆 𝐷𝑂 𝐶𝑅𝐼𝐴𝐷𝑂𝑅\` 📱\\n\\n';
-    texto += 'Baixe os apps do Benny pelo GitHub:\\n\\n';
-    texto += '➥📂 \`𝐷𝑢𝑠𝑡𝐹𝑖𝑙𝑒𝑠\`\\n';
-    texto += '> Arquivos, editor de código, rádio e música\\n';
-    texto += '> https://github.com/bennysoares01-commits/DustFiles\\n\\n';
-    texto += '➥💻 \`𝑊𝑖𝑠𝑝𝑀𝑢𝑥\`\\n';
-    texto += '> Terminal pra rodar o bot no celular\\n';
-    texto += '> https://github.com/bennysoares01-commits/WispMux\\n\\n';
-    texto += '➥🤖 \`𝐴𝑐𝑘𝐴𝑝𝑝\`\\n';
-    texto += '> Painel do ' + nomeBot + ' no celular\\n';
-    texto += '> https://github.com/bennysoares01-commits/AckApp\\n\\n';
-    texto += '> \`♆𝐴𝑐𝑘𝑒𝑟𝑚𝑎𝑛𝑆𝑦𝑠𝑡𝑒𝑚\`';
-    try { await sock.sendMessage(from, { react: { text: '📱', key: msg.key } }); } catch (e) {}
-    return reply(texto);
-  }
-};
-`);
-  }catch(e){}
+    const handler=path.join(CORE,'handler.js');
+    const coreHandler=path.join(CORE,'handler-core.js');
+    let atual=''; try{atual=fs.readFileSync(handler,'utf8');}catch(e){}
+    if(!atual.includes('ACKERMAN-SUBDONOS')){
+      if(fs.existsSync(handler)) fs.copyFileSync(handler,coreHandler);
+      fs.writeFileSync(handler,HANDLER_SUBDONOS);
+    } else if(fs.readFileSync(handler,'utf8')!==HANDLER_SUBDONOS){
+      fs.writeFileSync(handler,HANDLER_SUBDONOS);
+    }
+    for(const rel of [['comandos','membros ','apps.js'],['comandos','membros','apps.js'],
+      ['comandos','membros ','lembrete.js'],['comandos','membros ','del-lembrete.js'],
+      ['comandos','membros','lembrete.js'],['comandos','membros','del-lembrete.js']]){
+      try{fs.unlinkSync(path.join(CORE,...rel));}catch(e){}
+    }
+  }catch(e){console.log(AMARELO+'[ACKERMAN] Subdonos: '+e.message+R);}
 }
 function checarUpdate(){
   try{
@@ -249,7 +277,8 @@ if(require.main===module){
   garantirIabot();
   if(!(await ativar())) process.exit(1);
   extrair();
-  garantirApps();
+  ligarAntiporno();
+  garantirHandlerSubdonos();
   if(!(await menuConexao())) process.exit(0);
   process.env.ACKERMAN_QRCODE_PATH=path.join(RAIZ,'QrCode');
   process.env.ACKERMAN_RAIZ=RAIZ;
@@ -258,4 +287,4 @@ if(require.main===module){
   require(path.join(CORE,'index.js'));
 })().catch(e=>{console.error(VERMELHO+'[ACKERMAN] Erro ao iniciar: '+e.message+R);process.exit(1);});
 }
-module.exports={_ativar:ativar,_validarChave:validarChave,_normalizarNumero:normalizarNumero,_sessaoRegistrada:sessaoRegistrada,_menuConexao:menuConexao,_garantirApps:garantirApps};
+module.exports={_ativar:ativar,_validarChave:validarChave,_normalizarNumero:normalizarNumero,_sessaoRegistrada:sessaoRegistrada,_menuConexao:menuConexao,_garantirHandlerSubdonos:garantirHandlerSubdonos,_garantirIabot:garantirIabot,_ligarAntiporno:ligarAntiporno};

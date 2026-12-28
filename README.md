@@ -8,7 +8,7 @@
 Economia • Moderação automática • Entretenimento • RPG • Figurinhas • Play com botões
 
 ![AUTOR](https://img.shields.io/badge/AUTOR-BENNY-ff2e2e?style=for-the-badge)
-![VERSÃO](https://img.shields.io/badge/VERSÃO-2.2.0-1e90ff?style=for-the-badge)
+![VERSÃO](https://img.shields.io/badge/VERSÃO-2.4.0-1e90ff?style=for-the-badge)
 ![BAILEYS](https://img.shields.io/badge/BAILEYS-7.3.0-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
 
 [![WHATSAPP](https://img.shields.io/badge/WHATSAPP-CRIADOR-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/559181626178)
@@ -105,6 +105,8 @@ A sessão fica na pasta **`QrCode/`** na raiz. **Não apague nem compartilhe** �
 
 Edite o `config.js`: nome do bot, dono, números e **prefixo** — mudou lá, todos os comandos e mensagens acompanham. Foto do menu em `media/menu.jpg`.
 
+Tokens das IAs e do **antiporno** ficam em `dono/iabot.js`: gere a chave grátis em `aistudio.google.com/apikey` e cole no campo `antiporno` (pode ser a mesma chave da Wisp). Sem ela, o antiporno funciona só na camada de link; com ela, também analisa imagens.
+
 ---
 
 ## 🔄 ATUALIZAR
@@ -116,18 +118,6 @@ npm run up
 ```
 
 Atualizar não apaga sessão, config, ativação nem dados.
-
----
-
-## 📱 APPS DO CRIADOR
-
-Baixe os apps do Benny pelo GitHub — ou use o comando `+apps` no bot (use o seu prefixo):
-
-- 📂 **DustFiles** — arquivos, editor de código, rádio e música: https://github.com/bennysoares01-commits/DustFiles
-- 💻 **WispMux** — terminal pra rodar o bot no celular: https://github.com/bennysoares01-commits/WispMux
-- 🤖 **AckApp** — painel do AckermanBot no celular: https://github.com/bennysoares01-commits/AckApp
-
-Quem não quiser usar o AckApp pode baixar o bot normalmente pelo GitHub e usar o Termux como sempre.
 
 ---
 
