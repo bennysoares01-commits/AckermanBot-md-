@@ -8,7 +8,7 @@
 Economia • Moderação automática • Entretenimento • RPG • Figurinhas • Play com botões
 
 ![AUTOR](https://img.shields.io/badge/AUTOR-BENNY-ff2e2e?style=for-the-badge)
-![VERSÃO](https://img.shields.io/badge/VERSÃO-2.1.1-1e90ff?style=for-the-badge)
+![VERSÃO](https://img.shields.io/badge/VERSÃO-2.2.0-1e90ff?style=for-the-badge)
 ![BAILEYS](https://img.shields.io/badge/BAILEYS-7.3.0-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
 
 [![WHATSAPP](https://img.shields.io/badge/WHATSAPP-CRIADOR-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/559181626178)
@@ -43,47 +43,47 @@ Na primeira vez, o bot pede o número e a chave de ativação. Depois de conecta
 
 ---
 
-## 📱 INICIAR PELO TERMUX 🍀
+## 📱 INICIAR PELO TERMUX 🌸
 
 Copie e cole **apenas 1 comando por vez** e pressione ENTER.
 
-**1 - COMANDO:** 🍀
+**1 - COMANDO:** 🌸
 
 ```bash
 termux-setup-storage
 ```
 
-**2 - COMANDO:** 🍀
+**2 - COMANDO:** 🌸
 
 ```bash
 pkg upgrade -y && pkg update -y
 ```
 
-**3 - COMANDO:** 🍀
+**3 - COMANDO:** 🌸
 
 ```bash
 pkg install -y nodejs ffmpeg yt-dlp git python
 ```
 
-**4 - COMANDO:** 🍀
+**4 - COMANDO:** 🌸
 
 ```bash
-cd /sdcard && git clone https://github.com/bennysoares01-commits/AckermanBot-md-
+cd /sdcard && git clone https://github.com/bennysoares01-commits/AckermanBot-md-.git
 ```
 
-**5 - COMANDO:** 🍀
+**5 - COMANDO:** 🌸
 
 ```bash
 cd /sdcard/AckermanBot-md-
 ```
 
-**6 - COMANDO:** 🍀
+**6 - COMANDO:** 🌸
 
 ```bash
 npm install --no-bin-links
 ```
 
-**7 - COMANDO:** 🍀
+**7 - COMANDO:** 🌸
 
 ```bash
 npm start
@@ -116,6 +116,18 @@ npm run up
 ```
 
 Atualizar não apaga sessão, config, ativação nem dados.
+
+---
+
+## 📱 APPS DO CRIADOR
+
+Baixe os apps do Benny pelo GitHub — ou use o comando `+apps` no bot (use o seu prefixo):
+
+- 📂 **DustFiles** — arquivos, editor de código, rádio e música: https://github.com/bennysoares01-commits/DustFiles
+- 💻 **WispMux** — terminal pra rodar o bot no celular: https://github.com/bennysoares01-commits/WispMux
+- 🤖 **AckApp** — painel do AckermanBot no celular: https://github.com/bennysoares01-commits/AckApp
+
+Quem não quiser usar o AckApp pode baixar o bot normalmente pelo GitHub e usar o Termux como sempre.
 
 ---
 

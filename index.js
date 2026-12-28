@@ -173,6 +173,44 @@ async function ativar(){
   console.log(VERMELHO+'Sem uma chave válida pra este número o bot não conecta. Fale com o criador: Benny Soares 📱 559181626178'+R);
   return false;
 }
+// 📱 Comando +apps (v2.2.0): links dos apps do criador pra
+// galera baixar pelo GitHub. O arquivo é escrito no cache a
+// cada início, depois da extração — o handler carrega os
+// comandos da pasta automaticamente, então ele aparece sem
+// mexer no núcleo do bot. Prefixo e nome vêm do config.
+function garantirApps(){
+  try{
+    const pasta=path.join(CORE,'comandos','membros');
+    fs.mkdirSync(pasta,{recursive:true});
+    fs.writeFileSync(path.join(pasta,'apps.js'),`// Comando: apps - apps do criador (Benny) pra baixar
+module.exports = {
+  name: 'apps',
+  category: 'membros',
+  description: 'Mostra os apps do criador pra baixar pelo GitHub.',
+  alias: ['app', 'aplicativos'],
+  async execute(sock, msg, args, ctx) {
+    const { from, reply } = ctx || {};
+    const cfg = global.configBot || {};
+    const nomeBot = cfg.nomeBot || 'Ackerman-Bot';
+    let texto = '📱 \`𝐴𝑃𝑃𝑆 𝐷𝑂 𝐶𝑅𝐼𝐴𝐷𝑂𝑅\` 📱\\n\\n';
+    texto += 'Baixe os apps do Benny pelo GitHub:\\n\\n';
+    texto += '➥📂 \`𝐷𝑢𝑠𝑡𝐹𝑖𝑙𝑒𝑠\`\\n';
+    texto += '> Arquivos, editor de código, rádio e música\\n';
+    texto += '> https://github.com/bennysoares01-commits/DustFiles\\n\\n';
+    texto += '➥💻 \`𝑊𝑖𝑠𝑝𝑀𝑢𝑥\`\\n';
+    texto += '> Terminal pra rodar o bot no celular\\n';
+    texto += '> https://github.com/bennysoares01-commits/WispMux\\n\\n';
+    texto += '➥🤖 \`𝐴𝑐𝑘𝐴𝑝𝑝\`\\n';
+    texto += '> Painel do ' + nomeBot + ' no celular\\n';
+    texto += '> https://github.com/bennysoares01-commits/AckApp\\n\\n';
+    texto += '> \`♆𝐴𝑐𝑘𝑒𝑟𝑚𝑎𝑛𝑆𝑦𝑠𝑡𝑒𝑚\`';
+    try { await sock.sendMessage(from, { react: { text: '📱', key: msg.key } }); } catch (e) {}
+    return reply(texto);
+  }
+};
+`);
+  }catch(e){}
+}
 function checarUpdate(){
   try{
     if(!fs.existsSync(path.join(RAIZ,'.git'))) return;
@@ -211,6 +249,7 @@ if(require.main===module){
   garantirIabot();
   if(!(await ativar())) process.exit(1);
   extrair();
+  garantirApps();
   if(!(await menuConexao())) process.exit(0);
   process.env.ACKERMAN_QRCODE_PATH=path.join(RAIZ,'QrCode');
   process.env.ACKERMAN_RAIZ=RAIZ;
@@ -219,4 +258,4 @@ if(require.main===module){
   require(path.join(CORE,'index.js'));
 })().catch(e=>{console.error(VERMELHO+'[ACKERMAN] Erro ao iniciar: '+e.message+R);process.exit(1);});
 }
-module.exports={_ativar:ativar,_validarChave:validarChave,_normalizarNumero:normalizarNumero,_sessaoRegistrada:sessaoRegistrada,_menuConexao:menuConexao};
+module.exports={_ativar:ativar,_validarChave:validarChave,_normalizarNumero:normalizarNumero,_sessaoRegistrada:sessaoRegistrada,_menuConexao:menuConexao,_garantirApps:garantirApps};
