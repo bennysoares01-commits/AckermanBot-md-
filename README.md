@@ -8,7 +8,7 @@
 Economia • Moderação automática • Entretenimento • RPG • Figurinhas • Play com botões
 
 ![AUTOR](https://img.shields.io/badge/AUTOR-BENNY-ff2e2e?style=for-the-badge)
-![VERSÃO](https://img.shields.io/badge/VERSÃO-2.6.0-1e90ff?style=for-the-badge)
+![VERSÃO](https://img.shields.io/badge/VERSÃO-2.7.0-1e90ff?style=for-the-badge)
 ![BAILEYS](https://img.shields.io/badge/BAILEYS-7.3.0-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
 
 [![WHATSAPP](https://img.shields.io/badge/WHATSAPP-CRIADOR-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/559181626178)
