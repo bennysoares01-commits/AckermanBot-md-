@@ -1,6 +1,6 @@
 {
   "name": "ackerman-bot-md",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "WhatsApp Bot Modular do Benny",
   "main": "index.js",
   "scripts": {

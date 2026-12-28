@@ -8,7 +8,7 @@
 Economia • Moderação automática • Entretenimento • RPG • Figurinhas • Play com botões
 
 ![AUTOR](https://img.shields.io/badge/AUTOR-BENNY-ff2e2e?style=for-the-badge)
-![VERSÃO](https://img.shields.io/badge/VERSÃO-2.4.0-1e90ff?style=for-the-badge)
+![VERSÃO](https://img.shields.io/badge/VERSÃO-2.5.0-1e90ff?style=for-the-badge)
 ![BAILEYS](https://img.shields.io/badge/BAILEYS-7.3.0-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
 
 [![WHATSAPP](https://img.shields.io/badge/WHATSAPP-CRIADOR-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/559181626178)
@@ -104,6 +104,8 @@ A sessão fica na pasta **`QrCode/`** na raiz. **Não apague nem compartilhe** �
 ## ⚙️ CONFIGURAR
 
 Edite o `config.js`: nome do bot, dono, números e **prefixo** — mudou lá, todos os comandos e mensagens acompanham. Foto do menu em `media/menu.jpg`.
+
+Subdonos: só o dono define com `+dono1` até `+dono7` (número, @usuario ou `...` pra remover) e vê tudo no `+infodono`. Subdono usa todos os comandos de adm e, dos de dono, só `seradm`/`sermembro` — e ninguém bane/adverte um subdono.
 
 Tokens das IAs e do **antiporno** ficam em `dono/iabot.js`: gere a chave grátis em `aistudio.google.com/apikey` e cole no campo `antiporno` (pode ser a mesma chave da Wisp). Sem ela, o antiporno funciona só na camada de link; com ela, também analisa imagens.
 
