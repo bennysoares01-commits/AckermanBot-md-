@@ -8,7 +8,7 @@
 Economia • Moderação automática • Entretenimento • RPG • Figurinhas • Play com botões
 
 ![AUTOR](https://img.shields.io/badge/AUTOR-BENNY-ff2e2e?style=for-the-badge)
-![VERSÃO](https://img.shields.io/badge/VERSÃO-2.5.0-1e90ff?style=for-the-badge)
+![VERSÃO](https://img.shields.io/badge/VERSÃO-2.6.0-1e90ff?style=for-the-badge)
 ![BAILEYS](https://img.shields.io/badge/BAILEYS-7.3.0-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
 
 [![WHATSAPP](https://img.shields.io/badge/WHATSAPP-CRIADOR-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/559181626178)
@@ -104,6 +104,8 @@ A sessão fica na pasta **`QrCode/`** na raiz. **Não apague nem compartilhe** �
 ## ⚙️ CONFIGURAR
 
 Edite o `config.js`: nome do bot, dono, números e **prefixo** — mudou lá, todos os comandos e mensagens acompanham. Foto do menu em `media/menu.jpg`.
+
+Banner novo igual ao bot original, azul e roxo, ao ligar no terminal.
 
 Subdonos: só o dono define com `+dono1` até `+dono7` (número, @usuario ou `...` pra remover) e vê tudo no `+infodono`. Subdono usa todos os comandos de adm e, dos de dono, só `seradm`/`sermembro` — e ninguém bane/adverte um subdono.
 
